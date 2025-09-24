@@ -94,7 +94,7 @@ Attach these AWS managed policies to your IAM user:
 
 ### Environment Variables
 
-The CDK deployment uses these environment variables:
+The CDK deployment uses these environment variables you will also have to set up:
 
 ```bash
 # Required: Your AWS account ID (12 digits)
@@ -123,43 +123,7 @@ NEXT_PUBLIC_API_URL=https://abc123def4.execute-api.us-east-1.amazonaws.com/prod/
 - This file is git-ignored (never commit it)
 - Use `NEXT_PUBLIC_` prefix for client-side variables
 
-### Infrastructure Environment Variables
-
-Create `infra/.env` (optional) for infrastructure-specific variables:
-
-```bash
-# CDK deployment configuration
-CDK_ACCOUNT=123456789012
-CDK_REGION=us-east-1
-
-# Optional: Custom stack name
-STACK_NAME=MyCustomStack
-```
-
 ## AWS Regions and Availability
-
-### Current Deployment
-
-The project currently deploys to a single region specified by `CDK_REGION`.
-
-### Multi-Region Deployment (Future)
-
-To deploy to multiple regions in the future:
-
-1. **Update CDK app** to create stacks per region:
-   ```typescript
-   const regions = ['us-east-1', 'eu-west-1'];
-   regions.forEach(region => {
-     new BackendStack(app, `UfRPlace-${region}`, {
-       env: { account, region }
-     });
-   });
-   ```
-
-2. **Configure Route 53** for DNS routing
-3. **Set up CloudFront** for global distribution
-
-## Security Best Practices
 
 ### Access Key Security
 
@@ -168,16 +132,6 @@ To deploy to multiple regions in the future:
 - **Use least privilege** - only grant necessary permissions
 - **Enable MFA** for your AWS account
 - **Use temporary credentials** when possible
-
-### Environment Variables
-
-```bash
-# Good: Use environment variables
-export AWS_ACCESS_KEY_ID=...
-
-# Bad: Never hardcode in scripts
-AWS_ACCESS_KEY_ID=AKIA1234567890EXAMPLE
-```
 
 ### CDK Bootstrap Security
 
@@ -292,7 +246,9 @@ Monitor your AWS usage to stay within free tier:
 
 ### Resource Cleanup
 
-To avoid ongoing costs, you can clean up resources at different levels:
+To avoid ongoing costs, you can clean up resources at different levels.
+
+Note, that if you destroy and deploy, you will need to reset your `web/.env` api url to the new deployment.
 
 #### Option 1: Destroy Project Resources Only (Recommended)
 
@@ -348,38 +304,4 @@ aws lambda list-functions --query 'Functions[?starts_with(FunctionName, `UfRPlac
 
 # Check for remaining API Gateways
 aws apigateway get-rest-apis --query 'items[?name==`UfRPlaceApi`].{Name:name,Id:id}'
-```
-
-## Multiple Environment Setup
-
-### Development vs Production
-
-Set up separate AWS accounts or use prefixes:
-
-```bash
-# Development
-export CDK_ACCOUNT=111111111111
-export CDK_REGION=us-east-1
-npm run cdk:deploy
-
-# Production  
-export CDK_ACCOUNT=222222222222
-export CDK_REGION=us-east-1
-npm run cdk:deploy
-```
-
-### Environment-Specific Stacks
-
-Modify `infra/bin/app.ts` to support multiple environments:
-
-```typescript
-const env = process.env.NODE_ENV || 'dev';
-const stack = new BackendStack(app, `UfRPlace-${env}`, {
-  env: { account, region }
-});
-```
-
-Then deploy with:
-```bash
-NODE_ENV=production npm run cdk:deploy
 ```
