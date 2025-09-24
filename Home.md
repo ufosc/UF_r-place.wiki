@@ -48,6 +48,9 @@ npm run cdk:deploy
 
 # Run frontend
 npm run dev
+
+# Cleanup (when done)
+npm run destroy       # Remove all AWS resources
 ```
 
 ## 🛠️ Technologies Used

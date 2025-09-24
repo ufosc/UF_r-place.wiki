@@ -102,6 +102,39 @@ The project is structured to make adding new features straightforward:
 - **Proper Tagging** - Resources tagged with project information
 - **Stack Outputs** - Important values exported for reference
 
+## Resource Management
+
+### Deployment Commands
+```bash
+# Initial setup (one-time per AWS account/region)
+npm run cdk:bootstrap
+
+# Deploy infrastructure
+npm run cdk:deploy
+npm run deploy        # Alternative
+
+# Build and run locally
+npm run build
+npm run dev
+```
+
+### Cleanup Commands
+```bash
+# Remove project resources (recommended)
+npm run destroy
+npm run cdk:destroy   # Alternative
+
+# Complete cleanup (including CDK bootstrap)
+aws cloudformation delete-stack --stack-name CDKToolkit
+```
+
+### Cost Considerations
+- **Development**: All resources designed to fit within AWS Free Tier
+- **Lambda**: 1M free requests per month
+- **API Gateway**: 1M API calls per month  
+- **CloudWatch**: Basic logging included
+- **Estimated monthly cost**: $0 for typical development usage
+
 ## Future Extensibility Points
 
 The architecture is designed to easily accommodate:

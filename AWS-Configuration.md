@@ -50,35 +50,6 @@ You need AWS credentials to deploy infrastructure. There are several ways to set
    aws sts get-caller-identity
    ```
 
-### Method 2: Environment Variables
-
-Set these environment variables in your shell:
-
-```bash
-export AWS_ACCESS_KEY_ID=AKIA...YOURKEY
-export AWS_SECRET_ACCESS_KEY=...YOURSECRET
-export AWS_DEFAULT_REGION=us-east-1
-
-# For temporary credentials (if using MFA or assumed roles)
-export AWS_SESSION_TOKEN=...YOURTOKEN
-```
-
-### Method 3: AWS Profiles (For Multiple AWS Accounts)
-
-If you work with multiple AWS accounts:
-
-```bash
-# Configure a named profile
-aws configure --profile work
-aws configure --profile personal
-
-# Use a specific profile
-export AWS_PROFILE=work
-
-# Or specify per command
-aws s3 ls --profile personal
-```
-
 ## Getting AWS Access Keys
 
 ### For Personal AWS Accounts
@@ -98,36 +69,11 @@ aws s3 ls --profile personal
    - **Important**: Copy both the Access Key ID and Secret Access Key immediately
    - Download the CSV file as backup
 
-### For Organization/Work AWS Accounts
-
-If you're using a work AWS account, you may need:
-
-#### Option A: IAM User Credentials
-Ask your AWS administrator to:
-1. Create an IAM user for you
-2. Attach appropriate policies (see Required Permissions below)
-3. Generate access keys for your user
-
-#### Option B: AWS SSO (Single Sign-On)
-If your organization uses AWS SSO:
-1. Get SSO login URL from your administrator
-2. Install AWS CLI v2
-3. Configure SSO profile:
-   ```bash
-   aws configure sso
-   ```
-
-#### Option C: Assumed Role
-For temporary credentials:
-```bash
-aws sts assume-role --role-arn arn:aws:iam::ACCOUNT:role/ROLE-NAME --role-session-name session-name
-```
-
 ## Required AWS Permissions
 
 Your AWS credentials need these permissions for the project:
 
-### Minimum Required Policies
+### Minimum Required Policies for CDK Bootstrap and Deployment
 
 Attach these AWS managed policies to your IAM user:
 
@@ -137,58 +83,14 @@ Attach these AWS managed policies to your IAM user:
     "AWSLambdaFullAccess",
     "AmazonAPIGatewayAdministrator", 
     "IAMFullAccess",
-    "CloudFormationFullAccess",
-    "AmazonS3FullAccess"
+    "AWSCloudFormationFullAccess",
+    "AmazonS3FullAccess",
+    "AmazonEC2ContainerRegistryFullAccess",
+    "AmazonSSMFullAccess",
+    "CloudWatchFullAccess"
   ]
 }
 ```
-
-### Custom Policy (More Restrictive)
-
-For better security, create a custom policy with only needed permissions:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "CDKBootstrapPermissions",
-      "Effect": "Allow",
-      "Action": [
-        "cloudformation:*",
-        "s3:*",
-        "iam:*",
-        "ssm:GetParameter",
-        "ssm:PutParameter"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "LambdaPermissions",
-      "Effect": "Allow",
-      "Action": [
-        "lambda:*",
-        "logs:CreateLogGroup",
-        "logs:CreateLogStream",
-        "logs:PutLogEvents",
-        "logs:DescribeLogGroups",
-        "logs:DescribeLogStreams"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "APIGatewayPermissions", 
-      "Effect": "Allow",
-      "Action": [
-        "apigateway:*"
-      ],
-      "Resource": "*"
-    }
-  ]
-}
-```
-
-## CDK-Specific Configuration
 
 ### Environment Variables
 
@@ -204,34 +106,6 @@ export CDK_REGION=us-east-1
 # Optional: If using AWS profiles
 export AWS_PROFILE=myprofile
 ```
-
-### Finding Your AWS Account ID
-
-```bash
-# Method 1: AWS CLI
-aws sts get-caller-identity --query Account --output text
-
-# Method 2: AWS Console
-# Look at the top-right corner when logged in
-
-# Method 3: From any AWS resource ARN
-# arn:aws:service:region:123456789012:resource
-```
-
-### Choosing an AWS Region
-
-Consider these factors when choosing a region:
-
-**Popular Regions:**
-- `us-east-1` (N. Virginia) - Cheapest, most services
-- `us-west-2` (Oregon) - West coast, good performance  
-- `eu-west-1` (Ireland) - Europe
-- `ap-southeast-1` (Singapore) - Asia
-
-**For this project**, `us-east-1` is recommended because:
-- Lowest costs
-- All required services available
-- Best Lambda cold start performance
 
 ## Environment File Setup
 
@@ -345,6 +219,23 @@ Some AWS services aren't available in all regions. Stick to major regions like:
 
 ### Bootstrap Issues
 
+**"User is not authorized to perform: ecr:CreateRepository"**
+
+This error occurs when your IAM user lacks permissions to create ECR repositories during CDK bootstrap:
+
+```bash
+# Solution 1: Add the missing ECR permissions
+aws iam attach-user-policy --user-name your-username --policy-arn arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess
+
+# Solution 2: Add SSM permissions if you also see SSM errors
+aws iam attach-user-policy --user-name your-username --policy-arn arn:aws:iam::aws:policy/AmazonSSMFullAccess
+
+# Then retry bootstrap
+npm run cdk:bootstrap
+```
+
+**CDK Bootstrap Failed - General Recovery**
+
 ```bash
 # Re-run bootstrap if it fails
 npm run cdk:bootstrap
@@ -352,7 +243,41 @@ npm run cdk:bootstrap
 # Check what resources were created
 aws cloudformation describe-stacks --stack-name CDKToolkit
 
-# Clean up and retry (careful - this removes all CDK resources)
+# If bootstrap partially failed, clean up and retry
+aws cloudformation delete-stack --stack-name CDKToolkit
+# Wait for deletion to complete, then retry
+npm run cdk:bootstrap
+```
+
+**Environment Variables Missing**
+
+```bash
+# Make sure these are set before bootstrap
+export CDK_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+export CDK_REGION=$(aws configure get region)
+
+# Verify they're set correctly
+echo "Account: $CDK_ACCOUNT"
+echo "Region: $CDK_REGION"
+
+# Then bootstrap
+npm run cdk:bootstrap
+```
+
+**Cleanup/Destroy Issues**
+
+```bash
+# If destroy hangs or fails, check the CloudFormation console
+aws cloudformation describe-stack-events --stack-name UfRPlaceBackend
+
+# Force delete stuck resources (careful!)
+aws cloudformation delete-stack --stack-name UfRPlaceBackend
+
+# If CDK bootstrap cleanup fails
+aws cloudformation describe-stack-events --stack-name CDKToolkit
+
+# Clean up individual resources if stack delete fails
+aws s3 rb s3://cdktoolkit-stagingbucket-* --force  # Replace with actual bucket name
 aws cloudformation delete-stack --stack-name CDKToolkit
 ```
 
@@ -367,17 +292,62 @@ Monitor your AWS usage to stay within free tier:
 
 ### Resource Cleanup
 
-To avoid ongoing costs:
+To avoid ongoing costs, you can clean up resources at different levels:
+
+#### Option 1: Destroy Project Resources Only (Recommended)
 
 ```bash
-# Remove all project resources
+# Remove all project resources (keeps CDK bootstrap resources)
 npm run destroy
 
 # This removes:
 # - Lambda functions
-# - API Gateway
-# - CloudWatch logs (after retention period)
-# - CloudFormation stack
+# - API Gateway  
+# - IAM roles created by the project
+# - CloudWatch log groups (after retention period)
+# - CloudFormation stack (UfRPlaceBackend)
+```
+
+#### Option 2: Complete Cleanup (Everything)
+
+```bash
+# 1. First destroy the project resources
+npm run destroy
+
+# 2. Then remove CDK bootstrap resources (optional - only if you won't use CDK again)
+aws cloudformation delete-stack --stack-name CDKToolkit
+
+# 3. Verify all stacks are deleted
+aws cloudformation list-stacks --stack-status-filter DELETE_COMPLETE --query 'StackSummaries[?contains(StackName, `CDK`) || contains(StackName, `UfRPlace`)].{Name:StackName,Status:StackStatus}' --output table
+```
+
+#### What Gets Deleted
+
+**Project Resources (`npm run destroy`):**
+- Lambda function and execution role
+- API Gateway REST API
+- CloudWatch log groups (after retention)
+- CloudFormation stack
+- **Cost**: $0 (everything is within free tier)
+
+**CDK Bootstrap Resources (`CDKToolkit` stack):**
+- S3 bucket for CDK assets 
+- IAM roles for CloudFormation
+- SSM parameters for configuration
+- ECR repository for container assets
+- **Cost**: ~$0.02/month for S3 storage
+
+#### Verification Commands
+
+```bash
+# Check remaining stacks
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE
+
+# Check for remaining Lambda functions
+aws lambda list-functions --query 'Functions[?starts_with(FunctionName, `UfRPlace`)].FunctionName'
+
+# Check for remaining API Gateways
+aws apigateway get-rest-apis --query 'items[?name==`UfRPlaceApi`].{Name:name,Id:id}'
 ```
 
 ## Multiple Environment Setup

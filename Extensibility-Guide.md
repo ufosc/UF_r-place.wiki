@@ -787,4 +787,49 @@ jobs:
    />
    ```
 
+## Resource Management During Development
+
+### Testing New Features
+
+When adding new AWS resources, follow this development cycle:
+
+```bash
+# 1. Deploy changes
+npm run cdk:deploy
+
+# 2. Test your new functionality
+npm run dev
+
+# 3. If you need to remove resources during development
+npm run destroy
+
+# 4. Re-deploy clean version
+npm run cdk:deploy
+```
+
+### Managing Costs During Development
+
+- **Clean up frequently**: Use `npm run destroy` when not actively developing
+- **Monitor usage**: Check AWS Console for resource usage
+- **Iterative development**: Deploy → test → destroy → repeat
+- **Free Tier resources**: Stick to Lambda, API Gateway, DynamoDB for development
+
+### Cleanup Commands Reference
+
+```bash
+# Remove project resources only (keeps CDK bootstrap)
+npm run destroy
+
+# Complete cleanup (everything)
+npm run destroy
+aws cloudformation delete-stack --stack-name CDKToolkit
+
+# Verify cleanup
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE
+```
+
+For detailed cleanup instructions, see the [AWS Configuration Guide](AWS-Configuration.md).
+
+---
+
 This extensibility guide provides a foundation for growing your r/place clone into a full-featured application. Each addition follows the established patterns and maintains the project's focus on simplicity and modularity.

@@ -12,8 +12,8 @@ Before you begin, make sure you have:
 - **Git** - [Download from git-scm.com](https://git-scm.com/)
 
 ### AWS Account Setup
-- **AWS Account** - [Create one at aws.amazon.com](https://aws.amazon.com/)
-- **AWS CLI** - [Installation guide](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- **AWS Account with proper permissions** - See the [AWS Configuration Guide](AWS-Configuration.md) for detailed setup instructions
+- **AWS CLI configured** - Follow the [AWS Configuration Guide](AWS-Configuration.md) for installation and setup
 
 ### Verify Prerequisites
 
@@ -54,42 +54,27 @@ This will install dependencies for:
 
 ### 3. Configure AWS Credentials
 
-You have several options for setting up AWS credentials. Choose the one that works best for you:
+**Important**: Before proceeding, follow the [AWS Configuration Guide](AWS-Configuration.md) to:
+- Set up your AWS account and credentials
+- Ensure you have the required permissions for CDK deployment
+- Configure AWS CLI or environment variables
 
-**Option A: Using AWS CLI (Recommended)**
+Once configured, verify your setup:
 ```bash
-aws configure
-```
-
-**Option B: Using Environment Variables**
-```bash
-export AWS_ACCESS_KEY_ID=your-access-key-id
-export AWS_SECRET_ACCESS_KEY=your-secret-access-key
-export AWS_DEFAULT_REGION=us-east-1
-```
-
-**Option C: Using AWS Profiles**
-```bash
-# Configure a named profile
-aws configure --profile myprofile
-
-# Use the profile
-export AWS_PROFILE=myprofile
+aws sts get-caller-identity
 ```
 
 ### 4. Set CDK Environment Variables
 
-```bash
-# Replace with your 12-digit AWS account ID
-export CDK_ACCOUNT=123456789012
+Set the required CDK environment variables (see [AWS Configuration Guide](AWS-Configuration.md) for details):
 
-# Choose your preferred region
-export CDK_REGION=us-east-1
-```
-
-To find your AWS account ID:
 ```bash
-aws sts get-caller-identity --query Account --output text
+# Set your AWS account ID and region
+export CDK_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+export CDK_REGION=$(aws configure get region)
+
+# Verify they're set correctly
+echo "Account: $CDK_ACCOUNT, Region: $CDK_REGION"
 ```
 
 ### 5. Bootstrap CDK (First Time Only)
@@ -221,10 +206,9 @@ UF_r-place/
 
 ### "Unable to resolve AWS account to use"
 
-This means CDK couldn't determine your AWS account/region. Make sure you've:
-1. Set up AWS credentials (step 3)
-2. Exported CDK_ACCOUNT and CDK_REGION (step 4)
-3. Run `aws sts get-caller-identity` to verify your credentials work
+This means CDK couldn't determine your AWS account/region. See the [AWS Configuration Guide](AWS-Configuration.md) for detailed troubleshooting. Quick check:
+1. Verify AWS credentials: `aws sts get-caller-identity`
+2. Set CDK environment variables: `export CDK_ACCOUNT=... CDK_REGION=...`
 
 ### API URL not working
 
@@ -238,15 +222,70 @@ You need to create `web/.env.local` with the API URL from step 7.
 
 ### CDK Bootstrap fails
 
-Make sure you have the necessary permissions in your AWS account. You need permissions to create IAM roles, S3 buckets, and other resources.
+Check the [AWS Configuration Guide](AWS-Configuration.md) for detailed troubleshooting steps. Common issues include:
+- Missing required AWS permissions (see the permissions section)
+- CDK environment variables not set correctly
+- AWS credentials not configured properly
+
+## Cleanup and Resource Management
+
+### Destroying Project Resources
+
+When you're done experimenting or want to clean up AWS resources to avoid any potential costs:
+
+```bash
+# Remove all project resources (recommended)
+npm run destroy
+
+# Alternative command (same effect)
+npm run cdk:destroy
+```
+
+This will delete:
+- Lambda functions
+- API Gateway
+- CloudWatch log groups
+- IAM roles created for the project
+- The entire CloudFormation stack (`UfRPlaceBackend`)
+
+### Complete AWS Cleanup (Optional)
+
+If you want to remove **everything** including CDK bootstrap resources:
+
+```bash
+# 1. First destroy project resources
+npm run destroy
+
+# 2. Then remove CDK bootstrap stack (only if you won't use CDK again)
+aws cloudformation delete-stack --stack-name CDKToolkit
+
+# 3. Verify cleanup
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE
+```
+
+**Note**: The CDK bootstrap resources (CDKToolkit stack) cost ~$0.02/month and can be reused for other CDK projects.
+
+### Verification
+
+To check what resources remain:
+
+```bash
+# Check CloudFormation stacks
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE
+
+# Check Lambda functions
+aws lambda list-functions --query 'Functions[?starts_with(FunctionName, `UfRPlace`)].FunctionName'
+```
+
+For detailed cleanup instructions, see the [AWS Configuration Guide](AWS-Configuration.md).
 
 ## Next Steps
 
 Once you have the basic setup working:
 
-1. **Explore the code** - Check out the [Project Overview](Project-Overview.md) for architecture details
-2. **Add new features** - See the [Extensibility Guide](Extensibility-Guide.md)
-3. **Set up additional AWS resources** - Follow the [AWS Configuration Guide](AWS-Configuration.md)
+1. **Review AWS configuration** - Check the [AWS Configuration Guide](AWS-Configuration.md) for security best practices and production setup
+2. **Explore the code** - Check out the [Project Overview](Project-Overview.md) for architecture details
+3. **Add new features** - See the [Extensibility Guide](Extensibility-Guide.md)
 4. **Deploy to production** - Consider setting up CI/CD pipelines
 
 ## Getting Help
