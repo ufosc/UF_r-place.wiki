@@ -9,8 +9,8 @@ This wiki contains comprehensive documentation for the UF r/place project - a mo
 - **[AWS Configuration](AWS-Configuration.md)** - Detailed AWS setup and credential management
 
 ### Project Information  
+- **[Contributing](Contributing.md)** - Guidelines for contributing to the project
 - **[Project Overview](Project-Overview.md)** - Architecture, technologies, and design principles
-- **[Extensibility Guide](Extensibility-Guide.md)** - How to add new features and AWS resources
 
 ## 🚀 Quick Links
 
@@ -18,10 +18,8 @@ This wiki contains comprehensive documentation for the UF r/place project - a mo
 1. Start with [Getting Started](Getting-Started.md) to set up your development environment
 2. Read [AWS Configuration](AWS-Configuration.md) to configure your AWS credentials
 3. Review [Project Overview](Project-Overview.md) to understand the architecture
-
-### For Experienced Developers
-1. Check out [Extensibility Guide](Extensibility-Guide.md) to add new features
-2. Browse the existing code structure described in [Project Overview](Project-Overview.md)
+4. Check [Contributing](Contributing.md) for development workflow and guidelines
+5. Browse the existing code structure described in [Project Overview](Project-Overview.md)
 
 ## 🏗️ Project Structure
 
@@ -68,8 +66,14 @@ npm run destroy       # Remove all AWS resources
 
 ## 🤝 Contributing
 
-This project is designed for educational purposes and contributions from the UF Open Source Club community. The architecture prioritizes:
+This project welcomes contributions from everyone, with a focus on the UF Open Source Club community. Check out our [Contributing Guide](Contributing.md) for:
 
+- **How to get repository access** - Join the development team
+- **Branch naming conventions** - Proper workflow practices
+- **Issue guidelines** - Working with bugs and features
+- **Collaboration tips** - Working with other contributors
+
+The architecture prioritizes:
 - **Simplicity** - Easy to understand and modify
 - **Extensibility** - Straightforward to add new features  
 - **Cost Efficiency** - Designed to run within AWS Free Tier

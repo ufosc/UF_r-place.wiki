@@ -227,14 +227,15 @@ Make sure you have the necessary permissions in your AWS account. You need permi
 
 Once you have the basic setup working:
 
-1. **Explore the code** - Check out the [Project Overview](Project-Overview.md) for architecture details
-2. **Add new features** - See the [Extensibility Guide](Extensibility-Guide.md)
+1. **Start contributing** - Read the [Contributing Guide](Contributing.md) for development workflow
+2. **Explore the code** - Check out the [Project Overview](Project-Overview.md) for architecture details
 3. **Set up additional AWS resources** - Follow the [AWS Configuration Guide](AWS-Configuration.md)
 4. **Deploy to production** - Consider setting up CI/CD pipelines
 
 ## Getting Help
 
-- Check the [AWS Configuration Guide](AWS-Configuration.md) for detailed AWS setup
+- Check the [Contributing Guide](Contributing.md) for development workflow and collaboration
+- Review the [AWS Configuration Guide](AWS-Configuration.md) for detailed AWS setup
 - Look at the existing code in `infra/` and `web/` directories
 - Check AWS CloudWatch logs for Lambda function errors
 - Use `npm run synth` to see generated CloudFormation templates
