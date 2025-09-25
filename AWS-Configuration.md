@@ -45,7 +45,7 @@ PolicyNames:
 
 
 > [!IMPORTANT]
-> Once you finish copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
+> Once you finish selecting the above options and creating the access key copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
 > ```bash
 > # These are examples but you should save yours somewhere in a file like this
 > SECRET_KEY="EBaaekjbGEKjbEKGElGEbLEKJgE/373nEWKJgEBlkJEG"
