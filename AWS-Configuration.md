@@ -1,8 +1,6 @@
-# AWS Configuration Guide
+**AWS Configuration Guide**
 
 This guide provides detailed instructions for setting up AWS credentials, understanding the required permissions, and configuring your environment for the UF r/place project.
-
-## AWS Account Setup
 
 ### Create an AWS Account
 
@@ -12,14 +10,7 @@ If you don't have an AWS account:
 3. Follow the registration process
 4. **Important**: You'll need a credit card, but most usage will fall under the free tier
 
-**About AWS Free Tier**
-
-The project is designed to use AWS Free Tier resources:
-- **Lambda**: 1M free requests per month, 400,000 GB-seconds compute
-- **API Gateway**: 1M API calls per month for REST APIs
-- **CloudWatch**: 10 custom metrics, 5GB log ingestion
-
-## AWS Credentials Setup
+### AWS Credentials Setup
 
 You need AWS credentials to deploy infrastructure. Below is the easiest method for personal accounts to setup their AWS Account and CLI for this project.
 
