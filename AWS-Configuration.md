@@ -38,27 +38,28 @@ You need AWS credentials to deploy infrastructure. Below is the easiest method f
    - Go to the permissions tab and click Add permissions > Add permissions
       - Click "Attach policies directly"
    - Choose "Command Line Interface (CLI)" as use case
-   - Click "Next" → "Create access key"
+   - Click "Next" > "Create access key"
 
-> [!IMPORTANT]
-> Copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
-
-Your AWS credentials need these permissions for the project:
-
-### Minimum Required Policies for CDK Bootstrap and Deployment
-
-Attach these AWS managed policies to your IAM user ():
+4. **Select all of these option for the new access key**
 
 PolicyNames:
-- [x] AWSLambda_FullAccess",
-- [x] AmazonAPIGatewayAdministrator", 
-- [x] IAMFullAccess",
-    "AWSCloudFormationFullAccess",
-    "AmazonS3FullAccess",
-    "AmazonEC2ContainerRegistryFullAccess",
-    "AmazonSSMFullAccess",
-    "CloudWatchFullAccess"
+- [x] AWSLambda_FullAccess
+- [x] AmazonAPIGatewayAdministrator
+- [x] IAMFullAccess
+- [x] AWSCloudFormationFullAccess
+- [x] AmazonS3FullAccess
+- [x] AmazonEC2ContainerRegistryFullAccess
+- [x] AmazonSSMFullAccess
+- [x] CloudWatchFullAccess
 
+
+> [!IMPORTANT]
+> Once you finish copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
+> ```bash
+> # These are examples but you should save yours somewhere in a file like this
+> SECRET_KEY="EBaaekjbGEKjbEKGElGEbLEKJgE/373nEWKJgEBlkJEG"
+> ACCESS_KEY="AFKEJRBFLJEBFLJAJBGE"
+> ```
 
 ### Environment Variables
 
@@ -69,6 +70,8 @@ The CDK deployment uses environment variables that require setup as well. Make a
 export CDK_ACCOUNT=123456789012
 export CDK_REGION=us-east-1
 ```
+
+NOTE from Abdiel ??? i don't think this env example is correct?
 
 ### Configure AWS CLI
 
