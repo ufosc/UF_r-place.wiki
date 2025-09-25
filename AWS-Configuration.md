@@ -28,7 +28,7 @@ You need AWS credentials to deploy infrastructure. Below is the easiest method f
 1. **Sign in to AWS Console** at [console.aws.amazon.com](https://console.aws.amazon.com/)
 
 2. **Navigate to IAM**:
-   - Go to Services → IAM → Users → [Your Username]
+   - In the search bar, look up "IAM" and click the service.
 
 3. **Create Access Key**:
    - Scroll to "Access keys" section
