@@ -4,7 +4,7 @@ This guide provides detailed instructions for setting up AWS credentials, unders
 
 ## AWS Account Setup
 
-### 1. Create an AWS Account
+### Create an AWS Account
 
 If you don't have an AWS account:
 1. Visit [aws.amazon.com](https://aws.amazon.com/)
@@ -12,7 +12,7 @@ If you don't have an AWS account:
 3. Follow the registration process
 4. **Important**: You'll need a credit card, but most usage will fall under the free tier
 
-### 2. Understand AWS Free Tier
+**About AWS Free Tier**
 
 The project is designed to use AWS Free Tier resources:
 - **Lambda**: 1M free requests per month, 400,000 GB-seconds compute
@@ -21,45 +21,14 @@ The project is designed to use AWS Free Tier resources:
 
 ## AWS Credentials Setup
 
-You need AWS credentials to deploy infrastructure. There are several ways to set these up:
+You need AWS credentials to deploy infrastructure. Below is the easiest method for personal accounts to setup their AWS Account and CLI for this project.
 
-### Method 1: AWS CLI (Recommended for Beginners)
-
-1. **Install AWS CLI**:
-   ```bash
-   # macOS (using Homebrew)
-   brew install awscli
-   
-   # Linux/Windows - Download from AWS
-   # https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
-   ```
-
-2. **Configure AWS CLI**:
-   ```bash
-   aws configure
-   ```
-   
-   You'll be prompted for:
-   - **AWS Access Key ID**: Your access key
-   - **AWS Secret Access Key**: Your secret key  
-   - **Default region name**: e.g., `us-east-1`
-   - **Default output format**: `json` (recommended)
-
-3. **Verify setup**:
-   ```bash
-   aws sts get-caller-identity
-   ```
-
-## Getting AWS Access Keys
-
-### For Personal AWS Accounts
+### Create Access Keys
 
 1. **Sign in to AWS Console** at [console.aws.amazon.com](https://console.aws.amazon.com/)
 
 2. **Navigate to IAM**:
-   - Click on your name in the top-right corner
-   - Select "Security credentials"
-   - OR go to Services → IAM → Users → [Your Username]
+   - Go to Services → IAM → Users → [Your Username]
 
 3. **Create Access Key**:
    - Scroll to "Access keys" section
@@ -68,8 +37,6 @@ You need AWS credentials to deploy infrastructure. There are several ways to set
    - Click "Next" → "Create access key"
    - **Important**: Copy both the Access Key ID and Secret Access Key immediately
    - Download the CSV file as backup
-
-## Required AWS Permissions
 
 Your AWS credentials need these permissions for the project:
 
@@ -94,18 +61,63 @@ Attach these AWS managed policies to your IAM user:
 
 ### Environment Variables
 
-The CDK deployment uses these environment variables you will also have to set up:
+The CDK deployment uses environment variables that require setup as well. Make a copy of `infra/.env.example` at `infra/.env`. And in it set the following:
 
 ```bash
 # Required: Your AWS account ID (12 digits)
 export CDK_ACCOUNT=123456789012
-
-# Required: AWS region where you want to deploy
 export CDK_REGION=us-east-1
-
-# Optional: If using AWS profiles
-export AWS_PROFILE=myprofile
 ```
+
+### Configure AWS CLI
+
+1. **Install AWS CLI**:
+   
+   For macOS (using Homebrew):
+   ```bash
+   brew install awscli
+   ```
+   
+   For Linux/Windows, download from AWS:
+
+   https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+   
+
+2. **Configure AWS CLI**:
+   ```bash
+   aws configure
+   ```
+   
+   You'll be prompted for:
+   - **AWS Access Key ID**: Your access key
+   - **AWS Secret Access Key**: Your secret key  
+   - **Default region name**: `us-east-1`
+   - **Default output format**: `json`
+
+   The steps to create these keys are in the 'Create Access Keys' section. 
+   
+   You may change Default region name, or output format, but these are the recommended values.
+
+3. **Verify setup**:
+   ```bash
+   aws sts get-caller-identity
+   ```
+
+### Test AWS Cli Configuration
+
+Test your AWS account and CLI is setup via bootstrapping your project (which is required only once per project)
+
+```
+npm run cdk:bootstrap
+```
+
+Then deploy your app via
+
+```
+npm run deploy
+```
+
+**Important**: Save the `ApiUrl` output from this command - you'll need it in the next step.
 
 ## Environment File Setup
 
@@ -123,7 +135,8 @@ NEXT_PUBLIC_API_URL=https://abc123def4.execute-api.us-east-1.amazonaws.com/prod/
 - This file is git-ignored (never commit it)
 - Use `NEXT_PUBLIC_` prefix for client-side variables
 
-## AWS Regions and Availability
+
+## Best Practices
 
 ### Access Key Security
 
@@ -154,8 +167,8 @@ aws sts get-caller-identity
 aws configure
 
 # Or set environment variables:
-export CDK_ACCOUNT=123456789012
-export CDK_REGION=us-east-1
+CDK_ACCOUNT=123456789012
+CDK_REGION=us-east-1
 ```
 
 ### "Access Denied" Errors
