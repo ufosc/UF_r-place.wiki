@@ -21,17 +21,15 @@ You need AWS credentials to deploy infrastructure. Below is the easiest method f
 2. **Navigate to IAM**:
    - In the search bar, look up "IAM" and click the first option.
 
-3. **Create Access Key**:
+3. **Create User**:
    - Scroll to Access management > Users (in the sidebar)
    - Create a new user if you don't already have one
    - Give the user a name (eg. "uf-r-place")
    - After you create the user click on the name
    - Go to the permissions tab and click Add permissions > Add permissions
       - Click "Attach policies directly"
-   - Choose "Command Line Interface (CLI)" as use case
-   - Click "Next" > "Create access key"
 
-4. **Select all of these option for the new access key**
+4. **Select all of these option for the new user**
 
 PolicyNames:
 - [x] AWSLambda_FullAccess
@@ -43,6 +41,11 @@ PolicyNames:
 - [x] AmazonSSMFullAccess
 - [x] CloudWatchFullAccess
 
+
+5. **Create Access Key**
+- After creating your user, at the top, click "Create Access Key"
+- Select CLI as your use case
+- Copy the keys and download them!!
 
 > [!IMPORTANT]
 > Once you finish selecting the above options and creating the access key copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
