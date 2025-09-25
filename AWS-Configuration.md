@@ -28,36 +28,37 @@ You need AWS credentials to deploy infrastructure. Below is the easiest method f
 1. **Sign in to AWS Console** at [console.aws.amazon.com](https://console.aws.amazon.com/)
 
 2. **Navigate to IAM**:
-   - In the search bar, look up "IAM" and click the service.
+   - In the search bar, look up "IAM" and click the first option.
 
 3. **Create Access Key**:
-   - Scroll to "Access keys" section
-   - Click "Create access key"
+   - Scroll to Access management > Users (in the sidebar)
+   - Create a new user if you don't already have one
+   - Give the user a name (eg. "uf-r-place")
+   - After you create the user click on the name
+   - Go to the permissions tab and click Add permissions > Add permissions
+      - Click "Attach policies directly"
    - Choose "Command Line Interface (CLI)" as use case
    - Click "Next" → "Create access key"
-   - **Important**: Copy both the Access Key ID and Secret Access Key immediately
-   - Download the CSV file as backup
+
+> [!IMPORTANT]
+> Copy both the Access Key ID and Secret Access Key immediately. Download the CSV file as backup.
 
 Your AWS credentials need these permissions for the project:
 
 ### Minimum Required Policies for CDK Bootstrap and Deployment
 
-Attach these AWS managed policies to your IAM user:
+Attach these AWS managed policies to your IAM user ():
 
-```json
-{
-  "PolicyNames": [
-    "AWSLambdaFullAccess",
-    "AmazonAPIGatewayAdministrator", 
-    "IAMFullAccess",
+PolicyNames:
+- [x] AWSLambda_FullAccess",
+- [x] AmazonAPIGatewayAdministrator", 
+- [x] IAMFullAccess",
     "AWSCloudFormationFullAccess",
     "AmazonS3FullAccess",
     "AmazonEC2ContainerRegistryFullAccess",
     "AmazonSSMFullAccess",
     "CloudWatchFullAccess"
-  ]
-}
-```
+
 
 ### Environment Variables
 
