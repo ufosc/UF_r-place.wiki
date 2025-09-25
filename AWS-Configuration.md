@@ -57,15 +57,13 @@ PolicyNames:
 
 ### Environment Variables
 
-The CDK deployment uses environment variables that require setup as well. Make a copy of `infra/.env.example` at `infra/.env`. And in it set the following:
+The CDK deployment uses environment variables that require setup as well. After cloning the repository, make a copy of `infra/.env.example` at `infra/.env`. And in it set the following:
 
 ```bash
 # Required: Your AWS account ID (12 digits)
-export CDK_ACCOUNT=123456789012
-export CDK_REGION=us-east-1
+CDK_ACCOUNT=123456789012
+CDK_REGION=us-east-1
 ```
-
-NOTE from Abdiel ??? i don't think this env example is correct?
 
 ### Configure AWS CLI
 
