@@ -1,4 +1,4 @@
-**AWS Configuration Guide**
+### **AWS Configuration Guide**
 
 This guide provides detailed instructions for setting up AWS credentials, understanding the required permissions, and configuring your environment for the UF r/place project.
 
