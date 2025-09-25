@@ -2,7 +2,7 @@
 
 This guide provides detailed instructions for setting up AWS credentials, understanding the required permissions, and configuring your environment for the UF r/place project.
 
-### Create an AWS Account
+## Create an AWS Account
 
 If you don't have an AWS account:
 1. Visit [aws.amazon.com](https://aws.amazon.com/)
@@ -10,7 +10,7 @@ If you don't have an AWS account:
 3. Follow the registration process
 4. **Important**: You'll need a credit card, but most usage will fall under the free tier
 
-### AWS Credentials Setup
+## AWS Credentials Setup
 
 You need AWS credentials to deploy infrastructure. Below is the easiest method for personal accounts to setup their AWS Account and CLI for this project.
 
